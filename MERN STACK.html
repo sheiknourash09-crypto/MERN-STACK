@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Petal &amp; Stem – Online Flower Shop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--bg:#fbf6f2;--surface:#fff;--ink:#2b1b2e;--muted:#6f5f72;--line:#eadfdc;--accent:#b23a62;--accent-ink:#fff;--leaf:#3f5d45;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c141e;--surface:#281d2b;--ink:#f6ecf0;--muted:#b9a8bd;--line:#3b2d3f;--accent:#e87fa1;--accent-ink:#2b1b2e;--leaf:#8fb497}}
+:root[data-theme="dark"]{--bg:#1c141e;--surface:#281d2b;--ink:#f6ecf0;--muted:#b9a8bd;--line:#3b2d3f;--accent:#e87fa1;--accent-ink:#2b1b2e;--leaf:#8fb497}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font:700 1.3rem Fraunces,Georgia,serif}
+.cart{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 .95rem Figtree,sans-serif;cursor:pointer}
+.hero{padding:36px 0 28px;max-width:640px}
+.hero h1{font-size:clamp(2.2rem,6vw,3.6rem)}
+.hero p{color:var(--muted);font-size:1.1rem;margin:14px 0 0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);z-index:5}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.row b{font-size:.9rem;color:var(--muted);min-width:84px;font-weight:600}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:.92rem}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip:focus-visible,.cart:focus-visible,.add:focus-visible,select:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+select{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 10px;border-radius:8px;font:inherit;font-size:.92rem}
+.count{color:var(--muted);margin:22px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;padding-bottom:48px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.art{aspect-ratio:1/0.85;display:grid;place-items:center}
+.art svg{width:70%;height:auto}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{font-size:1.15rem}
+.tags{color:var(--muted);font-size:.85rem}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+.price{font:700 1.2rem Fraunces,Georgia,serif}
+.add{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:8px 14px;font:600 .9rem Figtree,sans-serif;cursor:pointer}
+.empty{grid-column:1/-1;padding:40px 0;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:24px 0 32px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="logo">Petal &amp; Stem</span><button class="cart" id="cart" aria-live="polite">Cart: 0 items · ₹0</button></header>
+<section class="hero">
+<h1>Fresh flowers, delivered the same day.</h1>
+<p>Browse our collections, compare prices, and choose a bouquet for any occasion.</p>
+</section>
+<div class="bar">
+<div class="row"><b>Collection</b><span id="cols" class="row" style="margin:0"></span></div>
+<div class="row"><b>Gift for</b><span id="gifts" class="row" style="margin:0"></span></div>
+<div class="row"><b>Sort by</b><select id="sort" aria-label="Sort by price"><option value="">Featured</option><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option></select></div>
+</div>
+<p class="count" id="count"></p>
+<main class="grid" id="grid"></main>
+<footer>Petal &amp; Stem · Prices include delivery within the city.</footer>
+</div>
+<script>
+const P=[
+{n:"Red Rose Dozen",c:"Roses",p:799,g:["Anniversary","Birthday"],col:"#c8283f"},
+{n:"Pink Rose Bouquet",c:"Roses",p:899,g:["Birthday","Thank you"],col:"#e87fa1"},
+{n:"White Rose Basket",c:"Roses",p:1099,g:["Sympathy","Wedding"],col:"#f3ece6"},
+{n:"Spring Tulip Bunch",c:"Tulips",p:749,g:["Thank you","Get well"],col:"#e9754f"},
+{n:"Purple Tulip Vase",c:"Tulips",p:999,g:["Birthday"],col:"#8d5fb3"},
+{n:"Stargazer Lilies",c:"Lilies",p:1199,g:["Anniversary","Wedding"],col:"#d94f8a"},
+{n:"White Lily Bouquet",c:"Lilies",p:1049,g:["Sympathy","Get well"],col:"#efe6dc"},
+{n:"Orchid Stem Pot",c:"Orchids",p:1499,g:["Wedding","Thank you"],col:"#a64ca6"},
+{n:"Yellow Orchid Spray",c:"Orchids",p:1299,g:["Birthday","Get well"],col:"#e9b73b"},
+{n:"Sunny Sunflowers",c:"Sunflowers",p:649,g:["Get well","Thank you","Birthday"],col:"#f0a91c"},
+{n:"Sunflower & Daisy Mix",c:"Sunflowers",p:799,g:["Birthday","Get well"],col:"#f4c542"},
+{n:"Garden Mixed Bouquet",c:"Mixed",p:899,g:["Birthday","Thank you","Anniversary"],col:"#e86a92"},
+{n:"Jasmine & Marigold Garland",c:"Mixed",p:499,g:["Wedding","Thank you"],col:"#f2a02c"},
+{n:"Peace Wreath",c:"Mixed",p:1599,g:["Sympathy"],col:"#7d9b86"}
+];
+const cats=["All",...new Set(P.map(x=>x.c))];
+const gifts=["All",...new Set(P.flatMap(x=>x.g))];
+let sc="All",sg="All",ss="",cart=[];
+const $=id=>document.getElementById(id);
+const inr=n=>"₹"+n.toLocaleString("en-IN");
+function bloom(c){let s='<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="48" y="50" width="4" height="46" fill="#3f6b4b"/><ellipse cx="62" cy="76" rx="12" ry="5" transform="rotate(-30 62 76)" fill="#3f6b4b"/>';
+for(let i=0;i<8;i++)s+=`<ellipse cx="50" cy="22" rx="9" ry="17" fill="${c}" stroke="rgba(0,0,0,.15)" transform="rotate(${i*45} 50 40)"/>`;
+return s+'<circle cx="50" cy="40" r="8" fill="#f0c04a"/></svg>'}
+function chips(el,list,cur,set){el.innerHTML="";list.forEach(v=>{const b=document.createElement("button");b.className="chip";b.textContent=v;b.setAttribute("aria-pressed",v===cur);b.onclick=()=>{set(v);render()};el.appendChild(b)})}
+function render(){
+chips($("cols"),cats,sc,v=>sc=v);chips($("gifts"),gifts,sg,v=>sg=v);
+let l=P.filter(x=>(sc==="All"||x.c===sc)&&(sg==="All"||x.g.includes(sg)));
+if(ss)l=[...l].sort((a,b)=>ss==="asc"?a.p-b.p:b.p-a.p);
+$("count").textContent=l.length+(l.length===1?" bouquet":" bouquets");
+$("grid").innerHTML=l.length?"":'<p class="empty">No bouquets match these filters. Set Collection or Gift for to All to see everything.</p>';
+l.forEach(x=>{const d=document.createElement("article");d.className="card";
+d.innerHTML=`<div class="art" style="background:${x.col}22">${bloom(x.col)}</div><div class="body"><h3>${x.n}</h3><div class="tags">${x.c} · ${x.g.join(", ")}</div><div class="foot"><span class="price">${inr(x.p)}</span><button class="add">Add to cart</button></div></div>`;
+d.querySelector(".add").onclick=()=>{cart.push(x);upd()};$("grid").appendChild(d)});}
+function upd(){const t=cart.reduce((a,x)=>a+x.p,0);$("cart").textContent=`Cart: ${cart.length} ${cart.length===1?"item":"items"} · ${inr(t)}`}
+$("sort").onchange=e=>{ss=e.target.value;render()};
+render();
+</script>
+</body>
+</html>
